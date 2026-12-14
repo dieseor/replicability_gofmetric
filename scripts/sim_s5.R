@@ -103,7 +103,7 @@ vmf_mu_only_fixed_kappa_job <- function(job, B, base_seed) {
   out <- tryCatch({
     set.seed(data_seed)
     x <- generate_vmf_mu_only_fixed_kappa_sample(job)
-    fit <- run_section6_bootstrap(job, x, B, bootstrap_seed, derivative_method = "quadrature")
+    fit <- run_section6_bootstrap(job, x, B, bootstrap_seed)
     section6_inference(out, fit)
   }, error = function(error) {
     out$status <- "error"

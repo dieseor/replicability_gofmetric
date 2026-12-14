@@ -70,3 +70,7 @@ covariance <- cov_vmf(
 stopifnot(identical(dim(covariance), c(12L, 12L)), all(is.finite(covariance)),
           isTRUE(validate_covariance_matrix(covariance, stop_on_failure = FALSE)$valid))
 cat("S1 design and Figure 1 covariance checks passed.\n")
+
+source("scripts/simulation_generators.R")
+radial <- hvmf_build_radial_quantile_table(2L, 2, asinh(1), upper = 0.5)
+stopifnot(attr(radial, "upper") > 0.5, tail(radial$base, 1L) == 0.999)

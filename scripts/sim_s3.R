@@ -13,6 +13,7 @@
 Sys.setenv(RENV_CONFIG_AUTOLOADER_ENABLED = "FALSE")
 
 source("scripts/simulation_helpers.R", local = TRUE)
+source("scripts/simulation_generators.R", local = TRUE)
 
 `%||%` <- function(x, y) if (is.null(x)) y else x
 
@@ -49,7 +50,7 @@ generate_lg_dirichlet15_mu_sample <- function(scenario, n, d, beta) {
     stop("Invalid sample-generation settings.")
   }
 
-  x <- gofmetric:::rlogistic_gaussian_simplex(
+  x <- rlogistic_gaussian_simplex(
     n = n,
     mu_ilr = rep.int(0, d),
     Sigma_ilr = diag(d)
@@ -289,13 +290,12 @@ run_logistic_gaussian_dirichlet15_mu_only <- function(
       warnings <- character()
       fit <- withCallingHandlers(
         gofmetric::gof_test(
-            data = x, h0 = "logistic_gaussian", null = list(type = "composite", fixed = list(Sigma_ilr = diag(base$d))),
+            data = x, h0 = "logistic_gaussian", fixed = list(Sigma_ilr = diag(base$d)),
             bootstrap = "fast", statistics = c("ks", "cvm"),
             B = B, alpha = 0.05,
             n_cores = 1L, seed = bootstrap_seed, keep = list(bootstrap_statistics = FALSE),
             control = list(
-              derivative_mc_size = derivative_mc_size, derivative_mc_seed = derivative_seed,
-              derivative_method = "score_mc"
+              derivative_mc_size = derivative_mc_size, derivative_mc_seed = derivative_seed
             )
           ),
         warning = function(w) {

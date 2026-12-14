@@ -5,6 +5,7 @@
 library(gofmetric)
 
 source("scripts/simulation_helpers.R", local = TRUE)
+source("scripts/simulation_generators.R", local = TRUE)
 
 `%||%` <- function(x, y) if (is.null(x)) y else x
 
@@ -132,7 +133,7 @@ rhvmf_angular_mixture <- local({
     if (exists(cache_key, envir = quantile_cache, inherits = FALSE)) {
       quantile_table <- get(cache_key, envir = quantile_cache, inherits = FALSE)
     } else {
-      quantile_table <- gofmetric:::hvmf_build_radial_quantile_table(
+      quantile_table <- hvmf_build_radial_quantile_table(
         q = q,
         kappa = kappa,
         chi = chi,
@@ -189,9 +190,9 @@ generate_section6_sample <- function(design_row) {
     mu0 <- c(sqrt(2), section6_e(d))
     mu1 <- c(sqrt(2), section6_e(d, index = 2L))
     choose_alt <- stats::runif(n) < beta / 2
-    x <- gofmetric:::rhvmf_polar(n, mu = mu0, kappa = d)
+    x <- rhvmf_polar(n, mu = mu0, kappa = d)
     if (any(choose_alt)) {
-      x[choose_alt, ] <- gofmetric:::rhvmf_polar(sum(choose_alt), mu = mu1, kappa = d)
+      x[choose_alt, ] <- rhvmf_polar(sum(choose_alt), mu = mu1, kappa = d)
     }
     return(x)
   }
@@ -200,9 +201,9 @@ generate_section6_sample <- function(design_row) {
     mu0 <- c(sqrt(2), e1)
     mu1 <- section6_hvmf_radial_mu1(d, sqrt(2))
     choose_alt <- stats::runif(n) < beta / 2
-    x <- gofmetric:::rhvmf_polar(n, mu = mu0, kappa = d)
+    x <- rhvmf_polar(n, mu = mu0, kappa = d)
     if (any(choose_alt)) {
-      x[choose_alt, ] <- gofmetric:::rhvmf_polar(sum(choose_alt), mu = mu1, kappa = d)
+      x[choose_alt, ] <- rhvmf_polar(sum(choose_alt), mu = mu1, kappa = d)
     }
     return(x)
   }
@@ -212,7 +213,7 @@ generate_section6_sample <- function(design_row) {
     tangent <- section6_e(d, index = 2L)
     kappa <- 2 * sqrt(d)
     choose_alt <- stats::runif(n) < beta
-    x <- gofmetric:::rhvmf_polar(n, mu = mu0, kappa = kappa)
+    x <- rhvmf_polar(n, mu = mu0, kappa = kappa)
     if (any(choose_alt)) {
       x[choose_alt, ] <- rhvmf_angular_mixture(
         sum(choose_alt), mu = mu0, kappa = kappa,
@@ -225,23 +226,13 @@ generate_section6_sample <- function(design_row) {
   stop(sprintf("Unsupported scenario '%s'.", scenario))
 }
 
-run_section6_bootstrap <- function(design_row, x, B, seed, derivative_seed = NULL,
-                                   derivative_mc_size = 10000L,
-                                   derivative_method = "score_mc",
-                                   n_cores = 1L) {
+run_section6_bootstrap <- function(design_row, x, B, seed, n_cores = 1L) {
   family <- as.character(design_row$family)
   args <- list(data = x, h0 = family, B = as.integer(B), seed = as.integer(seed),
                n_cores = as.integer(n_cores), keep = list(bootstrap_statistics = FALSE))
   if (family %in% c("vmf", "vmf_fixed_kappa")) args$distance_type <- "geodesic"
   if (family == "vmf_fixed_kappa") args$kappa <- design_row$kappa
-  args$control <- if (family == "vmf_fixed_kappa") {
-    list(derivative_grid_size = 4097L)
-  } else if (derivative_method == "score_mc") {
-    list(derivative_method = derivative_method, derivative_mc_size = derivative_mc_size,
-         derivative_mc_seed = derivative_seed)
-  } else {
-    list(derivative_method = derivative_method)
-  }
+  args$control <- list(derivative_grid_size = 4097L)
   do.call(gofmetric::gof_test, args)
 }
 
@@ -271,8 +262,7 @@ empty_section6_results <- function() {
   )
 }
 
-run_section6_job <- function(job, B, base_seed, derivative_mc_size,
-                             derivative_method = "score_mc") {
+run_section6_job <- function(job, B, base_seed) {
   started <- proc.time()[["elapsed"]]
   data_seed <- section6_seed(base_seed, job$design_id, job$rep, 0L)
   bootstrap_seed <- section6_seed(base_seed, job$design_id, job$rep, 1L)
@@ -283,7 +273,7 @@ run_section6_job <- function(job, B, base_seed, derivative_mc_size,
     rep = as.integer(job$rep), status = "ok", error_message = NA_character_,
     ks_pvalue = NA_real_, cvm_pvalue = NA_real_, ks_reject = NA, cvm_reject = NA,
     bootstrap_method_requested = "fast", bootstrap_method_effective = NA_character_, fallback_to_reestimated = NA,
-    derivative_method_requested = derivative_method,
+    derivative_method_requested = "quadrature",
     ks_grid = "sample_unique_distances",
     seed_data = data_seed, seed_bootstrap = bootstrap_seed, seed_derivative = derivative_seed,
     elapsed_seconds = NA_real_, stringsAsFactors = FALSE
@@ -291,10 +281,7 @@ run_section6_job <- function(job, B, base_seed, derivative_mc_size,
   out <- tryCatch({
     set.seed(data_seed)
     x <- generate_section6_sample(job)
-    fit <- run_section6_bootstrap(
-      job, x, B, bootstrap_seed, derivative_seed, derivative_mc_size,
-      derivative_method = derivative_method
-    )
+    fit <- run_section6_bootstrap(job, x, B, bootstrap_seed)
     out <- section6_inference(out, fit)
     out
   }, error = function(e) {
@@ -403,7 +390,7 @@ section6_design_key <- function(x, include_rep = FALSE) {
 section6_validate_manifest_design <- function(manifest_path, design, M, B,
                                               base_seed,
                                               derivative_mc_size,
-                                              derivative_method = "score_mc") {
+                                              derivative_method = "quadrature") {
   if (!file.exists(manifest_path)) return(invisible(TRUE))
   manifest <- utils::read.csv(manifest_path, stringsAsFactors = FALSE)
   required <- c(
@@ -458,7 +445,7 @@ section6_validate_manifest_design <- function(manifest_path, design, M, B,
 
 section6_make_manifest <- function(design, M, B, cores, base_seed,
                                    derivative_mc_size,
-                                   derivative_method = "score_mc") {
+                                   derivative_method = "quadrature") {
   transform(design,
     M = as.integer(M), B = as.integer(B), cores = as.integer(cores),
     base_seed = as.integer(base_seed), derivative_mc_size = as.integer(derivative_mc_size),
@@ -516,8 +503,6 @@ section6_progress <- function(completed, total, started, results, cores, width =
 
 # Refill each worker slot as soon as its replication finishes.
 section6_run_dynamic_queue <- function(pending, B, base_seed,
-                                       derivative_mc_size,
-                                       derivative_method,
                                        cores, checkpoint_results,
                                        on_checkpoint, on_progress) {
   if (nrow(pending) == 0L) return(invisible(NULL))
@@ -533,8 +518,7 @@ section6_run_dynamic_queue <- function(pending, B, base_seed,
   }, add = TRUE)
   submit <- function(index) {
     process <- parallel::mcparallel(
-      run_section6_job(pending[index, , drop = FALSE], B, base_seed,
-                       derivative_mc_size, derivative_method),
+      run_section6_job(pending[index, , drop = FALSE], B, base_seed),
       mc.set.seed = FALSE, silent = TRUE
     )
     active[[as.character(process$pid)]] <<- process
@@ -578,7 +562,7 @@ run_section6_family <- function(family,
                                 cores = 8L,
                                 base_seed = 20260727L,
                                 derivative_mc_size = 10000L,
-                                derivative_method = "score_mc",
+                                derivative_method = "quadrature",
                                 checkpoint_results = 64L,
                                 show_progress = TRUE,
                                 scenarios = NULL) {
@@ -588,12 +572,8 @@ run_section6_family <- function(family,
   if (!is.finite(cores) || cores < 1L) stop("`cores` must be a positive integer.")
   if (.Platform$OS.type != "unix" && cores > 1L) stop("This runner requires a Unix platform for outer parallelism.")
   derivative_method <- tolower(as.character(derivative_method))
-  if (identical(derivative_method, "auto")) {
-    derivative_method <- "score_mc"
-  }
-  if (length(derivative_method) != 1L ||
-      !derivative_method %in% c("score_mc", "quadrature")) {
-    stop("`derivative_method` must be either 'score_mc' or 'quadrature'.")
+  if (!identical(derivative_method, "quadrature")) {
+    stop("Only quadrature is available for directional derivatives.")
   }
   checkpoint_results <- as.integer(checkpoint_results)
   if (!is.finite(checkpoint_results) || checkpoint_results < 1L) {
@@ -643,8 +623,6 @@ run_section6_family <- function(family,
 
   section6_run_dynamic_queue(
     pending = pending, B = B, base_seed = base_seed,
-    derivative_mc_size = derivative_mc_size,
-    derivative_method = derivative_method,
     cores = cores, checkpoint_results = checkpoint_results,
     on_checkpoint = function(rows, finished) {
     existing <<- rbind(existing, rows)
@@ -684,7 +662,7 @@ if (sys.nframe() == 0L) {
     cores = as.integer(args$cores %||% 8L),
     base_seed = as.integer(args$seed %||% 20260727L),
     derivative_mc_size = as.integer(args$derivative_mc_size %||% 10000L),
-    derivative_method = tolower(as.character(args$derivative_method %||% "score_mc")),
+    derivative_method = tolower(as.character(args$derivative_method %||% "quadrature")),
     scenarios = if (is.null(args$scenarios)) NULL else parse_section6_csv(args$scenarios, NULL, "character")
   )
   do.call(run_section6_family, c(common, list(

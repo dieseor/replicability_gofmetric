@@ -10,6 +10,7 @@ run_paper_table3_batch <- function(bootstrap, entry_script,
   )
 
   source("scripts/gofmetric_revision.R", local = TRUE)
+  source("scripts/simulation_generators.R", local = TRUE)
 
   if (length(args) != 4L) {
     stop(sprintf("Usage: Rscript %s SCENARIO D REP_START REP_END", entry_script))
@@ -195,7 +196,7 @@ run_paper_table3_batch <- function(bootstrap, entry_script,
 
     ## S3 production: LG null sample first, mixture uniforms afterwards.
     if (scenario == "S3") {
-      x <- gofmetric:::rlogistic_gaussian_simplex(
+      x <- rlogistic_gaussian_simplex(
         n = n,
         mu_ilr = numeric(d),
         Sigma_ilr = diag(d)
@@ -206,7 +207,7 @@ run_paper_table3_batch <- function(bootstrap, entry_script,
 
     ## S4 production: LG AR(1) null sample first, mixture uniforms afterwards.
     if (scenario == "S4") {
-      x <- gofmetric:::rlogistic_gaussian_ar1(
+      x <- rlogistic_gaussian_ar1(
         n = n,
         mu_ilr = numeric(d),
         rho = 0.5
@@ -236,7 +237,7 @@ run_paper_table3_batch <- function(bootstrap, entry_script,
 
     if (scenario == "S7") {
       invisible(stats::runif(n) < 0)
-      return(gofmetric:::rhvmf_polar(
+      return(rhvmf_polar(
         n,
         mu = c(sqrt(2), unit_vector(d)),
         kappa = d
@@ -245,7 +246,7 @@ run_paper_table3_batch <- function(bootstrap, entry_script,
 
     if (scenario == "S8") {
       invisible(stats::runif(n) < 0)
-      return(gofmetric:::rhvmf_polar(
+      return(rhvmf_polar(
         n,
         mu = c(sqrt(2), unit_vector(d)),
         kappa = 2 * sqrt(d)
@@ -259,26 +260,21 @@ run_paper_table3_batch <- function(bootstrap, entry_script,
     family <- switch(scenario, S1 = "restricted_spiked_normal", S2 = "normal_sigma_Id",
                      S3 = "logistic_gaussian", S4 = "logistic_gaussian_ar1",
                      S5 = "vmf_fixed_kappa", S6 = "vmf", S7 = "hvmf", S8 = "hvmf")
-    null <- list(type = "composite")
-    if (scenario == "S3") null$fixed <- list(Sigma_ilr = diag(d))
     args <- list(
-      data = x, h0 = family, null = null, bootstrap = bootstrap,
+      data = x, h0 = family, bootstrap = bootstrap,
       statistics = c("ks", "cvm"),
       B = B, alpha = alpha, n_cores = 1L, seed = as.integer(bootstrap_seed),
       keep = list(bootstrap_statistics = FALSE)
     )
+    if (scenario == "S3") args$fixed <- list(Sigma_ilr = diag(d))
     if (scenario %in% c("S5", "S6")) args$distance_type <- "geodesic"
     if (scenario == "S5") args$kappa <- 2
     if (bootstrap == "fast") {
       if (scenario %in% paste0("S", 1:4)) {
         derivative_seed <- as.integer((as.numeric(bootstrap_seed) + 10000019) %% 2147483647)
         control <- list(derivative_mc_size = 10000L, derivative_mc_seed = derivative_seed)
-        if (scenario == "S3") {
-          control$derivative_method <- "score_mc"
-        }
       } else {
         control <- list(derivative_grid_size = 4097L)
-        if (scenario != "S5") control$derivative_method <- "quadrature"
       }
       args$control <- control
     }

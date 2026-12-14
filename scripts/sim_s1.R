@@ -337,7 +337,7 @@ run_restricted_spiked_covariance_alternatives <- function(
   catalog <- restricted_spiked_mean_catalog()
   call_fast <- function(x, bootstrap_seed, derivative_seed) {
     gofmetric::gof_test(
-      data = x, h0 = "restricted_spiked_normal", null = list(type = "composite"),
+      data = x, h0 = "restricted_spiked_normal",
       bootstrap = "fast", statistics = c("ks", "cvm"),
       B = B, alpha = 0.05,
       n_cores = 1L, seed = bootstrap_seed, keep = list(bootstrap_statistics = FALSE),

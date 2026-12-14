@@ -175,7 +175,7 @@ run_normal_sigma_Id_t <- function(output_dir, M = 100L, B = 499L,
       warnings <- character()
       fit <- withCallingHandlers(
         gofmetric::gof_test(
-          data = x, h0 = "normal_sigma_Id", null = list(type = "composite"),
+          data = x, h0 = "normal_sigma_Id",
           bootstrap = "fast", statistics = c("ks", "cvm"),
           B = B, alpha = 0.05,
           n_cores = 1L, seed = bootstrap_seed, keep = list(bootstrap_statistics = FALSE),

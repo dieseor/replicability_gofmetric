@@ -10,6 +10,7 @@
 # covariance R_d(rho0), so the departure is not driven by covariance scale.
 #
 source("scripts/simulation_helpers.R", local = TRUE)
+source("scripts/simulation_generators.R", local = TRUE)
 
 `%||%` <- function(x, y) if (is.null(x)) y else x
 
@@ -37,7 +38,7 @@ r_t_logistic_ar1 <- function(n, d, rho, nu = 4, standardized = TRUE) {
     type = "shifted"
   )
 
-  gofmetric:::logistic_gaussian_ilr_to_simplex(z, ambient_dim = d + 1L)
+  gofmetric:::logistic_gaussian_ilr_to_simplex(z)
 }
 
 generate_lg_sigma_shape_sample <- function(scenario, n, d, beta, nu = 4,
@@ -51,7 +52,7 @@ generate_lg_sigma_shape_sample <- function(scenario, n, d, beta, nu = 4,
     stop("Invalid sample-generation settings.")
   }
 
-  x <- gofmetric:::rlogistic_gaussian_ar1(n = n, mu_ilr = rep.int(0, d), rho = t_ar1_rho)
+  x <- rlogistic_gaussian_ar1(n = n, mu_ilr = rep.int(0, d), rho = t_ar1_rho)
   take_h1 <- stats::runif(n) < beta
   if (!any(take_h1)) return(x)
 
@@ -281,7 +282,7 @@ run_logistic_gaussian_sigma_shape_scenarios <- function(
       warnings <- character()
       fit <- withCallingHandlers(
         gofmetric::gof_test(
-            data = x, h0 = "logistic_gaussian_ar1", null = list(type = "composite"),
+            data = x, h0 = "logistic_gaussian_ar1",
             bootstrap = "fast", statistics = c("ks", "cvm"),
             B = B, alpha = 0.05,
             n_cores = 1L, seed = bootstrap_seed, keep = list(bootstrap_statistics = FALSE),
