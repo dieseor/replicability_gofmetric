@@ -157,7 +157,6 @@ run_case <- function(selected_df, config, B, n_cores, seed) {
   result <- gofmetric::gof_test(
     data = case_data$X,
     h0 = "hvmf",
-    null = list(type = "composite"),
     bootstrap = "fast",
     statistics = c("ks", "cvm"),
     B = B,
@@ -165,7 +164,6 @@ run_case <- function(selected_df, config, B, n_cores, seed) {
     n_cores = n_cores,
     seed = seed,
     control = list(
-      derivative_method = "quadrature",
       derivative_grid_size = 4097L
     )
   )

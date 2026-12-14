@@ -47,7 +47,7 @@ parse_args <- function(args) {
 }
 
 paper_composition_control <- function(size, derivative_seed) {
-  list(derivative_method = "score_mc", derivative_mc_size = size,
+  list(derivative_mc_size = size,
        derivative_mc_seed = derivative_seed)
 }
 

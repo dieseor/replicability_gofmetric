@@ -2,7 +2,20 @@
 
 Reproduction material for [*Goodness-of-fit for distributions on metric spaces*](https://arxiv.org/abs/2609.38158). The tests are implemented in [gofmetric](https://github.com/dieseor/gofmetric).
 
-Use R 4.4.2 and run `Rscript -e 'renv::restore()'` from the repository root. Restoring the locked environment requires access to gofmetric while its repository is private.
+This branch targets the PR #9 candidate of gofmetric. The lockfile still pins
+`86e142f`. To reproduce the historical environment, use a separate checkout
+of this repository at `bce2c60` with that lockfile.
+
+To check the candidate, use a separate library alongside the paper dependencies.
+From the root of this checkout, with the candidate package in `../gofmetric`, run
+
+```sh
+candidate_lib=$(mktemp -d)
+R CMD INSTALL -l "$candidate_lib" ../gofmetric
+R_LIBS="$candidate_lib${R_LIBS:+:$R_LIBS}" Rscript --vanilla paper/test_reproduction.R
+```
+
+For the historical checkout, use R 4.4.2 and run `Rscript -e 'renv::restore()'` from the repository root. Restoring the locked environment requires access to gofmetric while its repository is private.
 
 ## Recover the published results
 

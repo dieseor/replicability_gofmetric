@@ -208,7 +208,7 @@ sunspots_joint_draw_window_scatter <- function(
     front,
     back_alpha = 0.18,
     point_cex = 0.3375) {
-    x_window <- gofmetric:::jp_normalize_unit_matrix(
+    x_window <- gofmetric:::normalize_unit_matrix(
     x_window,
     arg_name = "`x_window`",
     min_ncol = 3L

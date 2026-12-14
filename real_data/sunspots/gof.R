@@ -113,7 +113,7 @@ run_sunspots_cycle23_joint_time_space_gof <- function(
     temporal_weight1 = beta$w, temporal_alpha1 = beta$alpha1, temporal_beta1 = beta$beta1,
     temporal_alpha2 = beta$alpha2, temporal_beta2 = beta$beta2,
     a_N = gamma$a, b_N = gamma$b, a_S = gamma$a, b_S = gamma$b, c = gamma$kappa,
-    temporal_convergence = beta$opt$convergence, spatial_convergence = gamma$opt$convergence
+    temporal_convergence = beta$convergence, spatial_convergence = gamma$convergence
   ), file.path(output_dir, "cycle23_joint_time_space_mle.csv"), row.names = FALSE)
   summary <- do.call(rbind, lapply(names(result$inference), function(name) {
     inference <- result$inference[[name]]

@@ -446,12 +446,7 @@ visualize_limit_gaussian_s1_vmf <- function(mu = c(1, 0),
     for (i in seq_len(nrow(omega_grid))) {
       omega <- omega_grid[i, ]
       t_from_u <- invert_distance_profile_vmf_s1_chordal(
-        omega = omega,
-        mu = mu,
-        kappa = kappa,
-        u_values = u_grid,
-        cdf_object = cdf_object,
-        cdf_grid_size = cdf_grid_size
+        omega = omega, u_values = u_grid, cdf_object = cdf_object
       )
       g_aug <- c(0, g_inner[i, ], 0)
       t_aug <- c(0, t_grid, 2)
@@ -494,11 +489,8 @@ visualize_limit_gaussian_s1_vmf <- function(mu = c(1, 0),
       )$y
       u_from_t <- theoretical_distance_profile_vmf_s1_chordal(
         omega = omega,
-        mu = mu,
-        kappa = kappa,
         t_values = t_plot,
-        cdf_object = cdf_object,
-        cdf_grid_size = cdf_grid_size
+        cdf_object = cdf_object
       )
       curve_data_list[[i]] <- data.frame(
         omega_id = i,

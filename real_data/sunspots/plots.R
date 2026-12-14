@@ -31,7 +31,7 @@ sunspots_component_log_axis_density <- function(z, c_value, nu) {
 }
 
 sunspots_joint_parametric_conditional_density <- function(x, center_s, theta_hat) {
-  x <- gofmetric:::jp_normalize_unit_matrix(x, arg_name = "`x`", min_ncol = 3L)
+  x <- gofmetric:::normalize_unit_matrix(x, arg_name = "`x`", min_ncol = 3L)
   u <- rep(as.numeric(center_s), nrow(x))
   nu <- theta_hat$a + theta_hat$b * u
   z <- pmin(pmax(x[, 3L], -1), 1)
@@ -226,7 +226,7 @@ run_sunspot_parametric_hdr_bands <- function(
   loaded <- sunspots_joint_load_window_plot_inputs(source_dir)
   retained <- loaded$retained
   theta_hat <- loaded$theta_hat
-  x <- gofmetric:::jp_normalize_unit_matrix(
+  x <- gofmetric:::normalize_unit_matrix(
     as.matrix(retained[, c("x1", "x2", "x3")]),
     arg_name = "`retained`", min_ncol = 3L
   )

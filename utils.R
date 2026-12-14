@@ -11,17 +11,8 @@ vmf_s1_segments_probability <- gofmetric:::vmf_s1_segments_probability
 wrap_angle_2pi <- gofmetric:::wrap_angle_2pi
 sphere_distance_to_dot_threshold <- gofmetric:::sphere_distance_to_dot_threshold
 
-invert_distance_profile_vmf_s1_chordal <- function(omega,
-                                                   mu,
-                                                   kappa,
-                                                   u_values,
-                                                   cdf_object = NULL,
-                                                   cdf_grid_size = 16385,
+invert_distance_profile_vmf_s1_chordal <- function(omega, u_values, cdf_object,
                                                    tol = 1e-8) {
-  if (is.null(cdf_object)) {
-    cdf_object <- build_vmf_s1_cdf(mu, kappa, n_grid = cdf_grid_size)
-  }
-
   u_values <- as.numeric(u_values)
   vapply(u_values, function(u) {
     if (u <= 0) return(0)
@@ -29,11 +20,8 @@ invert_distance_profile_vmf_s1_chordal <- function(omega,
     root_fun <- function(t) {
       theoretical_distance_profile_vmf_s1_chordal(
         omega = omega,
-        mu = mu,
-        kappa = kappa,
         t_values = t,
-        cdf_object = cdf_object,
-        cdf_grid_size = cdf_grid_size
+        cdf_object = cdf_object
       ) - u
     }
     uniroot(root_fun, interval = c(0, 2), tol = tol)$root
@@ -63,11 +51,8 @@ cov_vmf_s1_simple_exact <- function(omega_grid,
   F_matrix <- t(vapply(seq_len(n_omega), function(i) {
     theoretical_distance_profile_vmf_s1_chordal(
       omega = omega_grid[i, ],
-      mu = mu,
-      kappa = kappa,
       t_values = t_grid,
-      cdf_object = cdf_object,
-      cdf_grid_size = cdf_grid_size
+      cdf_object = cdf_object
     )
   }, numeric(n_t)))
   F_vec <- as.vector(F_matrix)
