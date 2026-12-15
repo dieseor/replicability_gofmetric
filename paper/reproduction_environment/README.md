@@ -15,8 +15,8 @@ more bootstrap replicates. Exact reproduction requires the original platform.
 ## Check of the final gofmetric version
 
 Steps 7 and 8 of `paper/run_real_data.sh` (comets, B = 1000, same seeds and
-controls) were run in the environment above with the pinned gofmetric
-(`dac8c77`). From the repository root:
+controls) were run in the environment above with gofmetric `dac8c77` (the
+pinned `cc22f55` only adds a test). From the repository root:
 
 ```sh
 bash paper/reproduction_environment/run_comets.sh \
