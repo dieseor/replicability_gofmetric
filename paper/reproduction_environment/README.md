@@ -12,14 +12,11 @@ more bootstrap replicates. Exact reproduction requires the original platform.
   1.4.4, movMF 0.2-9, mvtnorm 1.3-3); gofmetric built with Rcpp 1.0.14.
 - The number of cores does not change the results.
 
-## Check of the weight normalization simplification
+## Check of the final gofmetric version
 
-gofmetric commit `d4e038b` (branch `simplify`) normalizes the fit weights once
-in `small_circle_mle_s2_weighted()` and `uniform_beta_mixture_mle_s2_weighted()`
-instead of twice. Steps 7 and 8 of `paper/run_real_data.sh` (comets, B = 1000,
-same seeds and controls, scripts unchanged) were run in the environment above
-with gofmetric before (`eef2280`, "current") and after this change. From the
-repository root:
+Steps 7 and 8 of `paper/run_real_data.sh` (comets, B = 1000, same seeds and
+controls) were run in the environment above with the pinned gofmetric
+(`dac8c77`). From the repository root:
 
 ```sh
 bash paper/reproduction_environment/run_comets.sh \
@@ -30,24 +27,20 @@ R -f paper/reproduction_environment/comets_aic_bic.R --args <output dir> <out.cs
 The scripts do not compute AIC and BIC; `comets_aic_bic.R` obtains them from the
 saved `theta_hat` and the package log-densities (k = 3, 4, 5 for C2, SC, UB).
 
-| Model | Period | Quantity | Paper | Current | New − current |
-|---|---|---|---|---|---|
-| SC | long | AIC / BIC | 3073.1 / 3090.8 | 3073.121 / 3090.775 | 0 |
-| SC | long | KS / CM p | 0.0679 / 0.0969 | 0.067932 / 0.096903 | 0 |
-| SC | long | theta_hat | — | | 0 |
-| SC | short | AIC / BIC | 2976.2 / 2994.8 | 2976.176 / 2994.834 | 0 |
-| SC | short | KS / CM statistic | — | 19.8934322839 / 138.4255643771 | 8e-13 / 4e-12 |
-| SC | short | KS / CM p | 0.0010 / 0.0010 | 0.000999 / 0.000999 | 0 |
-| SC | short | theta_hat | — | | max 1e-11 |
-| UB | long | AIC / BIC | 3051.2 / 3073.3 | 3051.241 / 3073.309 | 0 |
-| UB | long | KS / CM statistic | 1.80451103345754 / 0.221480576209797 | as paper | 0 |
-| UB | long | KS / CM p | 0.0929 / 0.1918 | 0.092907 / 0.191808 | 0 |
-| UB | long | (w, alpha, beta) | 0.3217, 0.6850, 0.7365 | as paper | 0 |
-| UB | short | AIC / BIC | 347.7 / 371.0 | 347.708 / 371.030 | -6e-9 |
-| UB | short | KS / CM statistic | 1.42784168269406 / 0.144869799967851 | as paper | -3e-10 / 2e-11 |
-| UB | short | KS / CM p | 0.5445 / 0.5085 | 0.544456 / 0.508492 | 0 |
-| UB | short | (w, alpha, beta) | 0.1204, 39.2691, 0.7683 | as paper | max 3e-9 |
+Step 8 was repeated twice more, with 8 and 2 cores. The three runs give
+bit-identical estimates, statistics and p-values. C2 and SC match the paper.
+The simpler uniform-beta fit (one normalization of mu, no fallback direction)
+moves the estimates by less than 4e-7, which changes two p-values of the long
+period by a few bootstrap replicates:
 
-C2 is identical in both runs and matches the paper. No reported value changes at
-the precision of the paper. The other applications and the simulations do not
-call these fits and were not rerun.
+| Model | Period | Quantity | Previous | Final |
+|---|---|---|---|---|
+| UB | long | KS / CM p | 0.0929 / 0.1918 | 0.0919 / 0.1948 |
+| UB | long | KS / CM statistic | 1.80451103 / 0.22148058 | 1.80451062 / 0.22148051 |
+| UB | long | AIC / BIC | 3051.2 / 3073.3 | 3051.2 / 3073.3 |
+| UB | long | (w, alpha, beta) | 0.3217, 0.6850, 0.7365 | 0.3217, 0.6850, 0.7365 |
+| UB | short | KS / CM p | 0.5445 / 0.5085 | 0.5445 / 0.5085 |
+
+Both long-period p-values stay above 5%, so no conclusion changes. The archived
+`paper/artifacts/tables/comets_ub.csv` holds the final run. The other
+applications and the simulations do not call these fits and were not rerun.
