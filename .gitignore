@@ -1,15 +1,8 @@
-# R
+# R and RStudio
 .Rhistory
 .RData
 .Rproj.user/
-.Rproj.user
 .Ruserdata
-
-# RStudio
-.Rhistory
-.RData
-.Rproj.user/
-.Rproj.user
 .Rstudio-*
 
 # macOS

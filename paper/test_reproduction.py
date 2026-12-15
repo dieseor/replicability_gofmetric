@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check archived inputs and the Table 3 reader without running simulations; optionally check a figure render."""
+"""Check archived inputs and the Table 2 reader without running simulations; optionally check a figure render."""
 import argparse
 import csv
 import hashlib
@@ -52,8 +52,8 @@ def check_table3(output):
 
     bad = output / "S1_d2_rep0001_0001.csv"
     row = batches[0]
-    for field, invalid, message in (("n", "101", "Unexpected Table 3 design"),
-                                    ("scenario", "S9", "Unexpected Table 3 design"),
+    for field, invalid, message in (("n", "101", "Unexpected Table 2 design"),
+                                    ("scenario", "S9", "Unexpected Table 2 design"),
                                     ("ks_reject", "NA", "Invalid rejection flag")):
         with bad.open("w", newline="") as stream:
             writer = csv.DictWriter(stream, fieldnames=row)
@@ -90,4 +90,4 @@ if __name__ == "__main__":
         print("Figure outputs and both vMF bandwidth manifests passed.")
     with TemporaryDirectory() as tmp:
         check_table3(Path(tmp))
-    print("Archived hashes, paired seeds and Table 3 checks passed.")
+    print("Archived hashes, paired seeds and Table 2 checks passed.")

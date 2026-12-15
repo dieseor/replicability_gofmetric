@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 
-# Section 6 HvMF experiments. S5 and S6 also use the checkpoint and bootstrap helpers below.
+# Section 7 HvMF experiments. S5 and S6 also use the checkpoint and bootstrap helpers below.
 
 library(gofmetric)
 
@@ -67,7 +67,7 @@ make_section6_design <- function(family,
                                  n_values = c(50L, 100L, 200L, 400L),
                                  beta_values = c(0, 0.5, 1),
                                  scenarios = NULL) {
-  if (!family %in% section6_families) stop("Unknown Section 6 family.")
+  if (!family %in% section6_families) stop("Unknown Section 7 family.")
   catalog <- section6_scenario_catalog()
   available <- names(catalog)[vapply(catalog, function(x) identical(x$family, family), logical(1))]
   scenario_names <- if (is.null(scenarios)) {
@@ -238,7 +238,7 @@ run_section6_bootstrap <- function(design_row, x, B, seed, n_cores = 1L) {
 
 section6_inference <- function(out, fit) {
   if (fit$bootstrap$used != "fast" || fit$bootstrap$fallback) {
-    stop("Section 6 requires the fast bootstrap without fallback.")
+    stop("Section 7 requires the fast bootstrap without fallback.")
   }
   out$ks_pvalue <- fit$inference$ks$p_value
   out$cvm_pvalue <- fit$inference$cvm$p_value
@@ -315,7 +315,7 @@ section6_acquire_output_lock <- function(output_dir) {
       "owner metadata unavailable"
     }
     stop(sprintf(
-      "Section 6 output directory '%s' is already locked by another process or job (%s).",
+      "Section 7 output directory '%s' is already locked by another process or job (%s).",
       output_dir, owner
     ), call. = FALSE)
   }
@@ -360,7 +360,7 @@ section6_release_output_lock <- function(lock) {
   expected <- sprintf("owner_token: %s", lock$owner_token)
   if (!expected %in% owner) {
     warning(sprintf(
-      "Refusing to release Section 6 lock '%s' because its owner token changed.",
+      "Refusing to release Section 7 lock '%s' because its owner token changed.",
       lock$path
     ), call. = FALSE)
     return(invisible(FALSE))
@@ -372,7 +372,7 @@ section6_release_output_lock <- function(lock) {
 section6_design_key <- function(x, include_rep = FALSE) {
   required <- c("scenario", "d", "n", "beta")
   if (!all(required %in% names(x))) {
-    stop("Section 6 design rows must contain scenario, d, n, and beta.")
+    stop("Section 7 design rows must contain scenario, d, n, and beta.")
   }
   pieces <- list(
     as.character(x$scenario),
@@ -400,7 +400,7 @@ section6_validate_manifest_design <- function(manifest_path, design, M, B,
   )
   if (!is.null(derivative_mc_size)) required <- c(required, "derivative_mc_size")
   if (!all(required %in% names(manifest))) {
-    stop("Existing Section 6 manifest is incomplete; use a new output directory.")
+    stop("Existing Section 7 manifest is incomplete; use a new output directory.")
   }
 
   checks <- c(
@@ -433,7 +433,7 @@ section6_validate_manifest_design <- function(manifest_path, design, M, B,
   if (!all(checks)) {
     stop(sprintf(
       paste(
-        "The existing output directory has an incompatible Section 6 manifest",
+        "The existing output directory has an incompatible Section 7 manifest",
         "(mismatched fields: %s). Do not resume into it; use a new output",
         "directory or recover matching rows first."
       ),
@@ -534,7 +534,7 @@ section6_run_dynamic_queue <- function(pending, B, base_seed,
       active[[pid]] <- NULL
       result <- received[[pid]]
       if (!is.data.frame(result) || nrow(result) != 1L) {
-        stop("A Section 6 worker returned an invalid replication result.", call. = FALSE)
+        stop("A Section 7 worker returned an invalid replication result.", call. = FALSE)
       }
       buffer <- rbind(buffer, result)
       finished <- finished + 1L

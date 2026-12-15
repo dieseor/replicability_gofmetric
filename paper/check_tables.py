@@ -206,7 +206,7 @@ def main(tex_path):
             assert round(slow_time / fast_time) == timing_rows[8 + dimension_index][scenario_index]
 
     cells = check_real_data(tables)
-    print(f"Matched 480 simulation cells, all 80 Table 3 values and {cells} cells of the four real-data tables.")
+    print(f"Matched 480 simulation cells, all 80 Table 2 values and {cells} cells of the four real-data tables.")
 
 
 if __name__ == "__main__":

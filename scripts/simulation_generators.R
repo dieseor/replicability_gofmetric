@@ -62,7 +62,7 @@ rhvmf_polar <- local({
     mean_direction <- if (spatial_norm > sqrt(.Machine$double.eps)) {
       mu[-1L] / spatial_norm
     } else {
-      gofmetric:::default_unit_vector(q)
+      c(1, numeric(q - 1L))
     }
 
     cache_key <- paste(

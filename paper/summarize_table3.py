@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Summarize the fast or re-estimated batches used for Table 3."""
+"""Summarize the fast or re-estimated batches used for Table 2."""
 import argparse
 import csv
 import statistics
@@ -21,7 +21,7 @@ def main(method, source, destination):
                 # Two re-estimated replications failed and were rerun on their
                 # own; only successful runs are kept.
                 if key not in DESIGN or int(row["n"]) != 100 or float(row["beta"]) != 0:
-                    raise ValueError(f"Unexpected Table 3 design: {path}, {key}, {rep}")
+                    raise ValueError(f"Unexpected Table 2 design: {path}, {key}, {rep}")
                 if row["status"] != "ok":
                     continue
                 if row["effective_bootstrap_method"] != expected_method:

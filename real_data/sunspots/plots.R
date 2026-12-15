@@ -26,7 +26,7 @@ sunspots_component_log_axis_density <- function(z, c_value, nu) {
   if (length(z) != length(nu)) {
     stop("`z` and `nu` must have the same length.")
   }
-  log_norm <- gofmetric:::small_circle_log_norm_constant(kappa = c_value, nu = nu)
+  log_norm <- gofmetric:::small_circle_log_normalizing_constant(kappa = c_value, nu = nu)
   -log(2) - log_norm - c_value * (z - nu)^2
 }
 
