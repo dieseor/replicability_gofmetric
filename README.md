@@ -10,7 +10,7 @@ Use R 4.4.2 and install the package versions of the paper with
 Rscript -e 'renv::restore()'
 ```
 
-Run this and all the commands below from the root of the repository. The scripts use 8 cores, or those given in the environment variable `CORES`. The results do not depend on the number of cores. If your R has a multithreaded BLAS, set `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS` and `VECLIB_MAXIMUM_THREADS` to 1.
+Run this and all the commands below from the root of the repository. The scripts use 8 cores, or those given in the environment variable `CORES`. The results do not depend on the number of cores. On Windows, `CORES` must be 1. If your R has a multithreaded BLAS, set `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS` and `VECLIB_MAXIMUM_THREADS` to 1.
 
 ## Tables and figures
 
@@ -25,9 +25,9 @@ These commands compute each table and figure from scratch, and save it in the fo
 | Figure 2 | `Rscript real_data/sunspots/plots.R output output`, after Table 4 | Seconds | `sunspots/` |
 | Table 5 | `Rscript real_data/comets/gof.R output` | 2 minutes | `tables/comets_gof.csv` |
 | Table 6 | `Rscript real_data/wind/gof.R output` | Seconds | `tables/wind_gof.csv` |
-| Figure 3 | `Rscript real_data/wind/plots.R output` | Seconds | `wind/` |
+| Figure 3 | `Rscript real_data/wind/plots.R output` | Seconds | |
 | Table 7 | `Rscript real_data/logistic_gaussian/gof.R output` | Seconds | `tables/compositions_ks_cvm.csv`, `tables/hz_pvalues.csv` |
-| Figure 4 | `Rscript real_data/logistic_gaussian/plots.R output` | Seconds | `simplex/` |
+| Figure 4 | `Rscript real_data/logistic_gaussian/plots.R output` | Seconds | |
 | Figures I.1 and I.2 | `Rscript scripts/vmf_convergence.R output/vmf` and then `Rscript scripts/vmf_convergence_plots.R output/vmf output` | 3 minutes | `vmf_convergence/` |
 
 To save time, Figures 2, I.1 and I.2 can also be drawn from the published results, with `paper/artifacts/sunspots` or `paper/artifacts/vmf_convergence` as the first argument of the script of the plots. For Tables 2 and 3, `scripts/simulations.R` can run only some scenarios, or fewer replications, as explained in its first lines. Each replication has its own seeds, so it gives the same p-values when it is run alone. The scenarios (Table 1) are in `scripts/scenarios.R`.
