@@ -118,11 +118,11 @@ empirical_suprema <- function(n, kappa, null) {
   set.seed(42)
   streams <- Reduce(function(s, i) nextRNGStream(s), 1:9, .Random.seed,
                     accumulate = TRUE)
-  RNGkind("default")
   blocks <- mclapply(1:10, function(b) {
     assign(".Random.seed", streams[[b]], envir = globalenv())
     sapply(seq(b, M, by = 10), supremum)
   }, mc.cores = cores)
+  RNGkind("default")
   suprema <- numeric(M)
   for (b in 1:10) suprema[seq(b, M, by = 10)] <- blocks[[b]]
   stopifnot(is.numeric(suprema))

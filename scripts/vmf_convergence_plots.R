@@ -36,7 +36,9 @@ theme_paper <- function(width, legend_corner) {
   )
 }
 
-for (file in list.files(args[1], "\\.rds$")) {
+files <- list.files(args[1], "\\.rds$")
+stopifnot(length(files) > 0)
+for (file in files) {
   result <- readRDS(file.path(args[1], file))
   suprema <- c(result$empirical_data, list(result$limit_values_vec))
   null <- if (startsWith(file, "simple")) "simple" else "composite"
