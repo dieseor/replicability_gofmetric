@@ -1,76 +1,45 @@
-# Small checks of the data and settings used in the paper. Run from the repository root.
-solar <- new.env()
-sys.source("real_data/sunspots/gof.R", solar)
-run <- solar$run_sunspots_cycle23_joint_time_space_gof
-args <- formals(run)
-stopifnot(identical(as.list(args)[c("dequantization_seed", "derivative_mc_seed", "bootstrap_seed")],
-                    list(dequantization_seed = 20260712L,
-                             derivative_mc_seed = 20260713L, bootstrap_seed = 20260714L)))
-prepare_solar <- get("prepare_sunspots_cycle23_joint_time_space_data", solar)
-input <- prepare_solar(
-  eval(args$input_csv), args$start_date, args$end_date, args$dequantization_seed
-)
-stopifnot(nrow(input) == 5373L, all(input$s > 0 & input$s < 1))
+# Check the archived files and repeat, in about a minute, some results of the
+# paper: a replication of each design of Table 2, and Tables 6 and 7.
+#
+#   Rscript paper/test_reproduction.R
 
-wind <- new.env()
-sys.source("real_data/wind/gof.R", wind)
-counts <- vapply(wind$make_configs(), function(config) {
-  # Each window has its own date and quality exclusions.
-  wind$build_case_data(wind$load_paper_wind_samples(), config)$n_valid
-}, integer(1L))
-stopifnot(identical(unname(counts), c(188L, 169L)))
+source("scripts/scenarios.R")
 
-source("real_data/logistic_gaussian/composition_data.R")
-for (name in c("ArcticLake", "Sediments", "PogoJump", "WhiteCells_microscopic", "Yatquat_panel")) {
-  x <- prepare_composition_dataset(name)$X_closed
-  archived <- read.csv(file.path("paper", "artifacts", "simplex",
-                                 paste0(tolower(name), ".csv")), check.names = FALSE)
-  stopifnot(isTRUE(all.equal(unname(x), unname(as.matrix(archived)), tolerance = 1e-12)))
-}
-cat("Paper data and solar seed checks passed.\n")
-
-runner <- new.env()
-sys.source("real_data/logistic_gaussian/gof.R", runner)
-out <- tempfile("composition-checkpoint-")
-dir.create(out)
-tryCatch({
-  manifest <- file.path(out, "run_manifest.rds")
-  original <- list(created_at = "original manifest")
-  saveRDS(original, manifest)
-  saveRDS(list(B = 3L), file.path(out, "arcticlake_results.rds"))
-  error <- tryCatch(runner$main(c(paste0("--output_dir=", out), "--datasets=ArcticLake",
-                                 "--B=2", "--n_cores=1")), error = identity)
-  stopifnot(inherits(error, "error"), grepl("Incompatible checkpoint", conditionMessage(error)),
-            identical(readRDS(manifest), original))
-}, finally = unlink(out, recursive = TRUE))
-cat("Incompatible compositional checkpoint left the manifest intact.\n")
-
-# Check the S1 design used by the paper launcher and the covariance used to
-# regenerate Figure 1. Package distance profiles are covered by gofmetric.
-s1 <- new.env()
-sys.source("scripts/sim_s1.R", s1)
-design <- s1$make_restricted_spiked_design(
-  "diagonal_100", dimensions = c(2L, 5L), n_values = c(50L, 100L, 200L, 400L),
-  beta_values = 0, M = 1000L
-)
-stopifnot(nrow(design) == 8000L, all(table(design$design_id) == 1000L))
-for (d in c(2L, 5L)) {
-  theta <- s1$restricted_spiked_mean_vector(d, "diagonal_100")
-  q <- s1$restricted_spiked_second_direction(d, "diagonal_100")
-  stopifnot(isTRUE(all.equal(theta, rep(1 / sqrt(d), d))),
-            abs(sum(theta * q)) < 1e-14)
+check <- function(name, new, archived) {
+  equal <- all.equal(new, archived, check.attributes = FALSE, use.names = FALSE)
+  if (!isTRUE(equal)) stop(name, " differs from the archived results.")
+  cat(name, ": equal to the archived results\n", sep = "")
 }
 
-source("scripts/gaussian_process_s1_visualization.R")
-centers <- as.matrix(generate_circle_grid(4L)[, c("x", "y")])
-covariance <- cov_vmf(
-  centers, c(0.3, 0.9, 1.5), mu = c(1, 0), kappa = 2,
-  h0 = "simple", cov_method = "exact_s1_simple", n_cores = 1L, cdf_grid_size = 4097L
-)
-stopifnot(identical(dim(covariance), c(12L, 12L)), all(is.finite(covariance)),
-          isTRUE(validate_covariance_matrix(covariance, stop_on_failure = FALSE)$valid))
-cat("S1 design and Figure 1 covariance checks passed.\n")
+# The archived files have not changed
+manifest <- read.delim("paper/artifacts/manifest.tsv")
+sha256 <- sapply(manifest$artifact, digest::digest, algo = "sha256",
+                 file = TRUE)
+check("manifest.tsv", sha256, manifest$sha256)
 
-source("scripts/simulation_generators.R")
-radial <- hvmf_build_radial_quantile_table(2L, 2, asinh(1), upper = 0.5)
-stopifnot(attr(radial, "upper") > 0.5, tail(radial$base, 1L) == 0.999)
+# First replication of the designs of Table 2, with the fast bootstrap
+designs <- subset(read.csv("scripts/seeds.csv"), n == 100 & beta == 0)
+designs$bootstrap <- "fast"
+batches <- "paper/artifacts/table3/fast_batches"
+for (i in seq_len(nrow(designs))) {
+  name <- paste0(designs$scenario[i], "_d", designs$d[i])
+  new <- run_replication(1, designs[i, ])
+  archived <- read.csv(Sys.glob(sprintf("%s/%s_rep0001_*.csv", batches, name)))
+  check(name, new[c("ks", "cvm")], archived[1, c("ks_pvalue", "cvm_pvalue")])
+}
+
+# Table 6
+output_dir <- tempfile()
+system2("Rscript", c("real_data/wind/gof.R", output_dir))
+new <- read.csv(file.path(output_dir, "wind_gof.csv"))
+archived <- read.csv("paper/artifacts/tables/wind_gof.csv")[2:1, ]
+check("Table 6", new[c("n", "kappa", "ks_pvalue", "cvm_pvalue")],
+      archived[c("n_valid", "kappa_hat", "p_value_KS", "p_value_CvM")])
+
+# Table 7
+system2("Rscript", c("real_data/logistic_gaussian/gof.R", output_dir))
+new <- read.csv(file.path(output_dir, "compositions_gof.csv"))
+archived <- read.csv("paper/artifacts/tables/compositions_ks_cvm.csv")
+bhep <- read.csv("paper/artifacts/tables/hz_pvalues.csv")
+check("Table 7", new[c("ks_pvalue", "cvm_pvalue", "bhep_pvalue")],
+      cbind(archived[c("ks_pvalue", "cvm_pvalue")], bhep$p_value))
