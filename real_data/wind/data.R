@@ -23,7 +23,7 @@ wind <- subset(wind, !duplicated(as.Date(datetime)) & year %in% 1996:2004 &
                  day %in% seq(4, 28, by = 4))
 
 for (months in list(5:7, c(11, 12, 1))) {
-  x <- subset(wind, month %in% months & !is.na(theta_deg) & speed > 0)
+  x <- subset(wind, month %in% months & is.finite(theta_deg) & speed > 0)
   # Point of the hyperboloid at distance r = speed / mean(speed) from the origin
   # in the direction theta
   x$r <- x$speed / mean(x$speed)

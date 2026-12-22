@@ -117,9 +117,9 @@ canonical <- function(p, j) replace(numeric(p), j, 1)
 # Compositions with the given ilr coordinates
 ilr_inverse <- gofmetric:::logistic_gaussian_ilr_to_simplex
 
-# Sample HvMF(mu, kappa): the radial part by inversion and the angular part from
-# a vMF. In S8, the mean direction of the vMF is rotated by an angle delta
-# towards e_2 or -e_2, with equal probability.
+# Sample HvMF(mu, kappa): the radial part by inversion, up to its 99.9%
+# quantile, and the angular part from a vMF. In S8, the mean direction of the
+# vMF is rotated by an angle delta towards e_2 or -e_2, with equal probability.
 rhvmf <- function(n, mu, kappa, delta = 0) {
   d <- length(mu) - 1
   norm <- sqrt(sum(mu[-1]^2))

@@ -66,8 +66,11 @@ plot_density <- function(grid, wind, max_density, title_color) {
 for (months in c("nov_dec_jan", "may_jun_jul")) {
   wind <- read.csv(sprintf("paper/artifacts/wind/%s_77m_start4.csv", months))
   fit <- gofmetric:::hvmf_mle_hq(as.matrix(wind[c("x0", "x1", "x2")]))
-  bandwidths <- cv_bandwidths(wind)
-  if (months == "nov_dec_jan") bandwidths <- c(0.3, 1.5)  # Chosen by hand
+  if (months == "nov_dec_jan") {
+    bandwidths <- c(0.3, 1.5)  # Chosen by hand
+  } else {
+    bandwidths <- cv_bandwidths(wind)
+  }
 
   grid <- expand.grid(theta = seq(0, 2 * pi, length.out = 241),
                       r = seq(0, 2.5, length.out = 181))
