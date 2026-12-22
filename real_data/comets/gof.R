@@ -61,7 +61,6 @@ for (model in names(tests)) for (period in names(samples)) {
   fit <- do.call(gof_test, c(list(x, distance_type = "geodesic",
                                   n_cores = cores, seed = seed), args))
   stopifnot(!fit$bootstrap$fallback)
-  print(fit)
   log_lik <- log_likelihood(model, x, fit$observed$theta_hat)
   results <- rbind(results, data.frame(
     model = model, period = period, n = nrow(x),

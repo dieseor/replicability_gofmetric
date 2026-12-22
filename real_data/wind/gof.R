@@ -16,7 +16,6 @@ for (months in names(seeds)) {
   fit <- gof_test(wind[c("x0", "x1", "x2")], "hvmf", n_cores = cores,
                   seed = seeds[[months]])
   stopifnot(!fit$bootstrap$fallback)
-  print(fit)
   theta <- fit$observed$theta_hat
   results <- rbind(results, data.frame(
     months = months, n = nrow(wind), mu1 = theta$mu[1], mu2 = theta$mu[2],
