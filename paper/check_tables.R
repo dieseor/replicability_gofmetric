@@ -1,9 +1,17 @@
-# Compare Tables 2-7 of the paper with the archived results.
+# Compare Tables 2-7 of the paper in arXiv with the archived results.
 #
-#   Rscript paper/check_tables.R PAPER.tex
+#   Rscript paper/check_tables.R
 
-# Text of the paper without comments, spaces and the commands used in the tables
-tex <- sub("(^|[^\\\\])%.*", "\\1", readLines(commandArgs(TRUE)[1]))
+# LaTeX source of the paper
+file <- tempfile()
+download.file("https://arxiv.org/src/2609.38158v2", file, mode = "wb",
+              quiet = TRUE)
+dir <- tempfile()
+untar(file, exdir = dir)
+tex <- readLines(file.path(dir, "gof_metric_spaces_arxiv.tex"))
+
+# Text without comments, spaces and the commands used in the tables
+tex <- sub("(^|[^\\\\])%.*", "\\1", tex)
 tex <- gsub("\\\\(mathbf|mathrm|textbf|texttt|underline)|[${} ]", "", tex)
 tex <- gsub("\\_", "_", paste(tex, collapse = ""), fixed = TRUE)
 
