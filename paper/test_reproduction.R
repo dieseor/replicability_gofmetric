@@ -20,7 +20,7 @@ check("manifest.tsv", sha256, manifest$sha256)
 # First replication of the designs of Table 2, with the fast bootstrap
 designs <- subset(read.csv("scripts/seeds.csv"), n == 100 & beta == 0)
 designs$bootstrap <- "fast"
-batches <- "paper/artifacts/table3/fast_batches"
+batches <- "paper/artifacts/bootstrap_comparison/fast_batches"
 for (i in seq_len(nrow(designs))) {
   name <- paste0(designs$scenario[i], "_d", designs$d[i])
   new <- run_replication(1, designs[i, ])

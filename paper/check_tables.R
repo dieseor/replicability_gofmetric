@@ -27,7 +27,7 @@ archive <- function(file) read.csv(file.path("paper/artifacts/tables", file))
 # Table 2, from its replications. Two of them failed and were run again.
 summarize <- function(bootstrap) {
   files <- Sys.glob(sprintf(
-    "paper/artifacts/table3/%s_batches/*.csv", bootstrap
+    "paper/artifacts/bootstrap_comparison/%s_batches/*.csv", bootstrap
   ))
   runs <- subset(do.call(rbind, lapply(files, read.csv)), status == "ok")
   stopifnot(table(runs$d, runs$scenario) == 1000)
