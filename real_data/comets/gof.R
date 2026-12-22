@@ -17,20 +17,14 @@ comets <- subset(comets, !frag & !class %in% c("HYP", "PAR") & !is.na(per_y))
 samples <- list(long = comets$normal[comets$per_y >= 200, ],
                 short = comets$normal[comets$per_y < 200, ])
 
-# Arguments of gof_test() for each model, except the seeds. Only UB is
-# re-estimated in every bootstrap replicate.
-tests <- list(
-  C2 = list(h0 = "cardioid", k = 2, control = list(
-    optim_control = list(observed = list(maxit = 1000))
-  )),
-  SC = list(h0 = "small_circle", control = list(
-    optim_control = list(observed = list(maxit = 300, reltol = 1e-9))
-  )),
-  UB = list(h0 = "uniform_beta_mixture", bootstrap = "reestimated",
-            control = list(
-    optim_control = list(observed = list(maxit = 350, reltol = 1e-9))
-  ))
-)
+# Null hypothesis of each model, and settings of the optimization of its
+# likelihood. Only UB is re-estimated in every bootstrap replicate.
+tests <- list(C2 = list(h0 = "cardioid", k = 2),
+              SC = list(h0 = "small_circle"),
+              UB = list(h0 = "uniform_beta_mixture", bootstrap = "reestimated"))
+optim_control <- list(C2 = list(maxit = 1000),
+                      SC = list(maxit = 300, reltol = 1e-9),
+                      UB = list(maxit = 350, reltol = 1e-9))
 seeds <- list(C2 = c(long = 20260531, short = 20260530),
               SC = c(long = 20260532, short = 20260532),
               UB = c(long = 20261712, short = 20261711))
@@ -52,14 +46,17 @@ log_likelihood <- function(model, x, theta) {
 results <- NULL
 for (model in names(tests)) for (period in names(samples)) {
   x <- samples[[period]]
-  args <- tests[[model]]
   seed <- seeds[[model]][[period]]
+  control <- list(optim_control = list(observed = optim_control[[model]]))
   if (model != "UB") {
-    args$control$derivative_mc_size <- 10000
-    args$control$derivative_mc_seed <- seed + 50000
+    control$derivative_mc_size <- 10000
+    control$derivative_mc_seed <- seed + 50000
   }
-  fit <- do.call(gof_test, c(list(x, distance_type = "geodesic",
-                                  n_cores = cores, seed = seed), args))
+  fit <- do.call(gof_test, c(
+    list(x, distance_type = "geodesic", n_cores = cores, seed = seed,
+         control = control),
+    tests[[model]]
+  ))
   stopifnot(!fit$bootstrap$fallback)
   log_lik <- log_likelihood(model, x, fit$observed$theta_hat)
   results <- rbind(results, data.frame(
