@@ -24,10 +24,10 @@ for (i in seq_len(nrow(datasets))) {
 
   # BHEP with the bandwidth of Henze and Zirkler (HZ)
   z <- gofmetric:::logistic_gaussian_ilr_matrix(x)
-  null <- unlist(parallel::mclapply(1:M, function(r) {
+  null <- sapply(1:M, function(r) {
     set.seed(base_seed + 1e6 * id + r)
     mnt::HZ(matrix(rnorm(length(z)), nrow(z)))
-  }, mc.cores = cores))
+  })
   results <- rbind(results, data.frame(
     dataset = datasets$dataset[i], n = nrow(z), d = ncol(z),
     ks_pvalue = fit$inference$ks$p_value,

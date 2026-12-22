@@ -4,7 +4,7 @@
 #   Rscript scripts/simulations.R table2   # Table 2, with both bootstraps
 #   Rscript scripts/simulations.R S5 S6    # only some scenarios of a table
 #
-# The p-values are saved in simulation_results/ every 100 replications, and
+# The p-values are saved in output/simulations every 100 replications, and
 # those already saved are not run again. CORES replications run at once (8 by
 # default). The results do not depend on it, as each replication has its own
 # seeds. M sets the number of replications (1000 by default).
@@ -28,17 +28,17 @@ if (table == "table2") {
   designs$bootstrap <- "fast"
 }
 
-dir.create("simulation_results", showWarnings = FALSE)
+dir.create("output/simulations", recursive = TRUE, showWarnings = FALSE)
+cluster <- parallel::makeCluster(cores)
+invisible(parallel::clusterCall(cluster, source, "scripts/scenarios.R"))
 for (i in seq_len(nrow(designs))) {
   design <- designs[i, ]
-  file <- with(design, sprintf("simulation_results/%s_d%d_n%d_beta%g_%s.csv",
+  file <- with(design, sprintf("output/simulations/%s_d%d_n%d_beta%g_%s.csv",
                                scenario, d, n, beta, bootstrap))
   runs <- if (file.exists(file)) read.csv(file)
   missing <- setdiff(seq_len(M), runs$rep)
   for (reps in split(missing, ceiling(seq_along(missing) / 100))) {
-    new <- parallel::mclapply(reps, run_replication, design, mc.cores = cores)
-    failed <- !sapply(new, is.data.frame)
-    if (any(failed)) stop("A replication failed: ", new[failed][[1]])
+    new <- parallel::parLapply(cluster, reps, run_replication, design)
     runs <- rbind(runs, do.call(rbind, new))
     write.csv(runs, paste0(file, ".tmp"), row.names = FALSE)
     file.rename(paste0(file, ".tmp"), file)
@@ -49,6 +49,7 @@ for (i in seq_len(nrow(designs))) {
   designs[i, "seconds"] <- median(runs$seconds)
   print(designs[i, ], row.names = FALSE)
 }
+parallel::stopCluster(cluster)
 
 # Table 2 has the differences between the rates of both bootstraps, their times
 # and the ratios of the times
@@ -61,5 +62,5 @@ if (table == "table2") {
                         seconds_fast = fast$seconds,
                         ratio = slow$seconds / fast$seconds)
 }
-write.csv(designs, sprintf("simulation_results/%s.csv", table),
+write.csv(designs, sprintf("output/simulations/%s.csv", table),
           row.names = FALSE)

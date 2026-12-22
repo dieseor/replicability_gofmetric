@@ -65,11 +65,12 @@ joint_probability <- function(w1, t1, w2, t2, kappa) {
 
 # Covariance of the limit process on the grid under the simple null
 simple_covariance <- function(kappa) {
+  force(kappa)  # Evaluated before it is sent to the cluster
   joint <- matrix(0, 100, 100)
-  rows <- mclapply(1:100, function(i) sapply(i:100, function(j) {
+  rows <- parLapply(cluster, 1:100, function(i) sapply(i:100, function(j) {
     joint_probability(centers[grid$center[i], ], radii[grid$radius[i]],
                       centers[grid$center[j], ], radii[grid$radius[j]], kappa)
-  }), mc.cores = cores)
+  }))
   for (i in 1:100) joint[i, i:100] <- joint[i:100, i] <- rows[[i]]
   joint - tcrossprod(diag(joint))
 }
@@ -103,6 +104,8 @@ distance_profiles <- function(mu, kappa) {
 # 10 blocks with their own random number streams, so that the results do not
 # depend on the number of cores.
 empirical_suprema <- function(n, kappa, null) {
+  force(n)
+  force(null)
   F0 <- distance_profiles(mu, kappa)
   supremum <- function(i) {
     x <- rotasym::r_vMF(n, mu, kappa)
@@ -118,17 +121,19 @@ empirical_suprema <- function(n, kappa, null) {
   set.seed(42)
   streams <- Reduce(function(s, i) nextRNGStream(s), 1:9, .Random.seed,
                     accumulate = TRUE)
-  blocks <- mclapply(1:10, function(b) {
+  blocks <- parLapply(cluster, 1:10, function(b) {
     assign(".Random.seed", streams[[b]], envir = globalenv())
     sapply(seq(b, M, by = 10), supremum)
-  }, mc.cores = cores)
+  })
   RNGkind("default")
   suprema <- numeric(M)
   for (b in 1:10) suprema[seq(b, M, by = 10)] <- blocks[[b]]
-  stopifnot(is.numeric(suprema))
   suprema
 }
 
+# The processes of the cluster need the functions and constants above
+cluster <- makeCluster(cores)
+clusterExport(cluster, setdiff(ls(), "cluster"))
 for (kappa in c(0.5, 1, 5)) {
   covariance <- simple_covariance(kappa)
   for (null in c("simple", "composite")) {
@@ -146,3 +151,4 @@ for (kappa in c(0.5, 1, 5)) {
     saveRDS(result, file.path(output_dir, paste0(name, ".rds")))
   }
 }
+stopCluster(cluster)
