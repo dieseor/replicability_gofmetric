@@ -4,6 +4,7 @@
 #   Rscript real_data/logistic_gaussian/plots.R OUTPUT_DIR
 
 library(ggplot2)
+source("real_data/logistic_gaussian/data.R")
 
 output_dir <- commandArgs(TRUE)[1]
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
@@ -14,9 +15,9 @@ ternary <- function(x) {
 }
 vertices <- ternary(diag(3))
 
-for (dataset in c("arcticlake", "sediments", "pogojump",
-                  "whitecells_microscopic", "yatquat_panel")) {
-  x <- as.matrix(read.csv(sprintf("paper/artifacts/simplex/%s.csv", dataset)))
+for (dataset in c("ArcticLake", "Sediments", "PogoJump",
+                  "WhiteCells_microscopic", "Yatquat_panel")) {
+  x <- composition(dataset)
 
   # The contours are ellipses in the ilr coordinates
   z <- gofmetric:::logistic_gaussian_ilr_matrix(x)
@@ -44,7 +45,7 @@ for (dataset in c("arcticlake", "sediments", "pogojump",
     guides(color = guide_legend(title = NULL,
                                 override.aes = list(linewidth = 2.6))) +
     theme_void(base_size = 12) +
-    theme(legend.position = if (dataset == "arcticlake") "inside" else "none",
+    theme(legend.position = if (dataset == "ArcticLake") "inside" else "none",
           legend.position.inside = c(0.8, 0.98),
           legend.justification = c(0, 1),
           legend.text = element_text(size = 30, color = "black"),
@@ -52,7 +53,7 @@ for (dataset in c("arcticlake", "sediments", "pogojump",
           legend.key.height = unit(2.3, "lines"),
           legend.margin = margin(2, 2, 2, 2),
           plot.margin = margin(24, 40, 28, 28))
-  file <- paste0(dataset, "_simplex_logistic_gaussian_contours.pdf")
+  file <- paste0(tolower(dataset), "_simplex_logistic_gaussian_contours.pdf")
   ggsave(file.path(output_dir, file), p, width = 7.2, height = 5.1,
          bg = "white")
 }
