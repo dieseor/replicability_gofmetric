@@ -12,11 +12,11 @@ cd replicability_gofmetric
 Rscript -e 'renv::restore()'
 ```
 
-Run all the commands below from this folder. They use 8 cores. To use another number, for example 4, write `CORES=4` before the command. The results are the same. On Windows, `CORES` must be 1.
+Run all the commands below from this folder. They use 8 cores, or the number given in the environment variable `CORES`.
 
 ## Tables and figures
 
-These commands compute the results from scratch and save them in the folder `output`, except those of Tables 2 and 3, saved in `simulation_results`. The scenarios of Table 1 are in `scripts/scenarios.R`.
+These commands compute all the results from scratch and save them in the folder `output`. The scenarios of Table 1 are in `scripts/scenarios.R`.
 
 | Paper | Command | Time |
 |---|---|---|
@@ -33,7 +33,7 @@ These commands compute the results from scratch and save them in the folder `out
 | Simulations of Figures I.1 and I.2 | `Rscript scripts/vmf_convergence.R output/vmf` | 2 minutes |
 | Figures I.1 and I.2, after them | `Rscript scripts/vmf_convergence_plots.R output/vmf output` | Seconds |
 
-Tables 2 and 3 can be stopped and continued later with the same command. They can also be run in part:
+The commands of Tables 2 and 3 can be stopped, and continue where they were when they are run again. It is also possible to run only some scenarios, or fewer replications:
 
 ```sh
 Rscript scripts/simulations.R S5 S6          # Scenarios S5 and S6 of Table 3
@@ -50,14 +50,7 @@ The results of the paper are in `paper/artifacts/`:
 - `s1/`: Figure 1.
 - `sunspots/` and `vmf_convergence/`: results from which Figures 2, I.1 and I.2 are drawn. To draw them without computing anything, use these folders as the first argument of the scripts of the plots.
 
-Two scripts check them. The first one repeats a small part of the results in about a minute: a replication of each design of Table 2, and Tables 6 and 7. The second one compares Tables 2–7 of the paper in arXiv with the archived values.
-
-```sh
-Rscript paper/test_reproduction.R
-Rscript paper/check_tables.R
-```
-
-The results of the real data were computed on macOS with R for x86_64 and its reference BLAS. On other platforms, some p-values may change slightly, mainly those of the UB model in Table 5. If your BLAS uses several threads, limit it to one, for example with `OMP_NUM_THREADS=1`.
+On other platforms than the original one (R for x86_64 on macOS), the p-values of the UB model in Table 5 may change slightly.
 
 The code before it was simplified is in the tag [replication-2026-12](https://github.com/dieseor/replicability_gofmetric/tree/replication-2026-12).
 
