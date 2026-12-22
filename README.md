@@ -22,7 +22,7 @@ These commands compute all the results from scratch and save them in the folder 
 |---|---|---|
 | Figure 1 | `Rscript scripts/figure1.R output` | Seconds |
 | Table 2 | `Rscript scripts/simulations.R table2` | A long time |
-| Table 3 | `Rscript scripts/simulations.R` | 3 days |
+| Table 3 | `Rscript scripts/simulations.R` | A long time |
 | Table 4 | `Rscript real_data/sunspots/gof.R output` | 5 minutes |
 | Figure 2, after Table 4 | `Rscript real_data/sunspots/plots.R output output` | Seconds |
 | Table 5 | `Rscript real_data/comets/gof.R output` | 2 minutes |
