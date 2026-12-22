@@ -12,10 +12,10 @@ check <- function(table, rows) {
   text <- tex
   for (row in rows) {
     start <- regexpr(row, text, fixed = TRUE)
-    if (start < 0) stop(table, " of the paper does not have the row ", row)
+    if (start < 0) stop(table, " of the paper does not have ", row)
     text <- substring(text, start + nchar(row))
   }
-  cat(table, ": ", length(rows), " rows are equal\n", sep = "")
+  cat(table, ": equal to the archived results\n", sep = "")
 }
 
 # Rows of a table with the numbers of a matrix
@@ -62,6 +62,10 @@ half <- paste(rows(x[c("AIC", "BIC")], 1),
               rows(x[c("ks_pvalue", "cvm_pvalue")], 4), sep = "&")
 check("Table 5", paste(half[x$period == "long"], half[x$period == "short"],
                        sep = "&"))
+# Its text has the estimates of C2 for the long period and of UB for both
+x <- x[c(1, 6, 5), c("mu1", "mu2", "mu3", "rho", "weight_uniform", "alpha",
+                     "beta")]
+check("Text of Table 5", sprintf("%.4f", na.omit(c(t(x)))))
 
 # Table 6
 x <- archive("wind_gof.csv")[2:1, ]

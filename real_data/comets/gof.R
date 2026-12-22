@@ -1,5 +1,5 @@
 # Goodness-of-fit of the C2, small-circle (SC) and uniform-beta (UB) models for
-# the orbits of long- and short-period comets (Table 5).
+# the orbits of long- and short-period comets (Table 5), and their estimates.
 #
 #   Rscript real_data/comets/gof.R OUTPUT_DIR
 
@@ -29,6 +29,8 @@ seeds <- list(C2 = c(long = 20260531, short = 20260530),
               SC = c(long = 20260532, short = 20260532),
               UB = c(long = 20261712, short = 20261711))
 n_parameters <- c(C2 = 3, SC = 4, UB = 5)
+estimates <- c("mu1", "mu2", "mu3", "rho", "kappa", "nu", "weight_uniform",
+               "alpha", "beta")
 
 # Log-likelihood of a fitted model
 log_likelihood <- function(model, x, theta) {
@@ -58,12 +60,15 @@ for (model in names(tests)) for (period in names(samples)) {
     tests[[model]]
   ))
   stopifnot(!fit$bootstrap$fallback)
-  log_lik <- log_likelihood(model, x, fit$observed$theta_hat)
+  theta <- fit$observed$theta_hat
+  log_lik <- log_likelihood(model, x, theta)
   results <- rbind(results, data.frame(
     model = model, period = period, n = nrow(x),
     AIC = -2 * log_lik + 2 * n_parameters[[model]],
     BIC = -2 * log_lik + log(nrow(x)) * n_parameters[[model]],
-    ks_pvalue = fit$inference$ks$p_value, cvm_pvalue = fit$inference$cvm$p_value
+    ks_pvalue = fit$inference$ks$p_value,
+    cvm_pvalue = fit$inference$cvm$p_value,
+    t(setNames(unlist(theta)[estimates], estimates))
   ))
 }
 print(results, digits = 5)
