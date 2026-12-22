@@ -1,4 +1,29 @@
-# Simulation scenarios S1-S8 of the paper: their null hypotheses and samplers.
+# Simulation scenarios S1-S8 of the paper (Table 1): a replication of the tests,
+# the null hypotheses and the samplers.
+
+library(gofmetric)
+
+# p-values and seconds of a replication of a design
+run_replication <- function(rep, design) {
+  start <- proc.time()[["elapsed"]]
+  # Seeds of the data, the bootstrap and the Monte Carlo derivative
+  seeds <- (design$seed + 1009 * rep + 10000019 * 0:2) %% 2147483647 + 1
+  set.seed(seeds[1])
+  args <- c(
+    list(data = r_scenario(design$scenario, design$n, design$d, design$beta),
+         bootstrap = design$bootstrap, seed = seeds[2]),
+    null_hypothesis(design$scenario, design$d)
+  )
+  if (design$bootstrap == "fast" && design$scenario %in% paste0("S", 1:4)) {
+    args$control <- list(derivative_mc_size = 10000,
+                         derivative_mc_seed = seeds[3])
+  }
+  fit <- do.call(gof_test, args)
+  if (fit$bootstrap$fallback) stop("The fast bootstrap could not be applied.")
+  data.frame(rep = rep, ks = fit$inference$ks$p_value,
+             cvm = fit$inference$cvm$p_value,
+             seconds = proc.time()[["elapsed"]] - start)
+}
 
 # Null hypothesis of each scenario, as arguments of gof_test()
 null_hypothesis <- function(scenario, d) {
