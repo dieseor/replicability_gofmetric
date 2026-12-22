@@ -8,10 +8,6 @@
 # macOS
 .DS_Store
 
-# Python
-__pycache__/
-*.pyc
-
 # Project artifacts
 output/
 /tmp/
@@ -43,10 +39,6 @@ src/*.o
 !scripts/seeds.csv
 !paper/artifacts/**/*.rds
 !paper/artifacts/**/*.csv
-!real_data/wind/month_diagnostics/nov_dec_77m_ks_cvm_b5000/fast_sampleks_strict_step4/risoe_77m_nov_dec_fast_sampleks_ks_cvm_b5000.csv
-!real_data/sunspots/output/
-real_data/sunspots/output/*
-!real_data/sunspots/output/sunspots_cycle23_s2_all.csv
 
 # Ignore large debug files
 debug_*.csv
@@ -70,8 +62,6 @@ real_data/wind/risoe_m_all.nc
 /real_data/wind/results/
 /real_data/wind/processed/
 /real_data/wind/month_diagnostics/**
-!/real_data/wind/month_diagnostics/nov_dec_77m_ks_cvm_b5000/
-!/real_data/wind/month_diagnostics/nov_dec_77m_ks_cvm_b5000/fast_sampleks_strict_step4/
 
 # Research outputs and editor settings kept out of the repository
 simulation_results/

@@ -21,7 +21,7 @@ These commands compute all the results from scratch and save them in the folder 
 | Paper | Command | Time |
 |---|---|---|
 | Figure 1 | `Rscript scripts/figure1.R output` | Seconds |
-| Table 2 | `Rscript scripts/simulations.R table2` | 17 days |
+| Table 2 | `Rscript scripts/simulations.R table2` | A long time |
 | Table 3 | `Rscript scripts/simulations.R` | 3 days |
 | Table 4 | `Rscript real_data/sunspots/gof.R output` | 5 minutes |
 | Figure 2, after Table 4 | `Rscript real_data/sunspots/plots.R output output` | Seconds |
@@ -33,12 +33,11 @@ These commands compute all the results from scratch and save them in the folder 
 | Simulations of Figures I.1 and I.2 | `Rscript scripts/vmf_convergence.R output/vmf` | 2 minutes |
 | Figures I.1 and I.2, after them | `Rscript scripts/vmf_convergence_plots.R output/vmf output` | Seconds |
 
-The commands of Tables 2 and 3 can be stopped, and continue where they were when they are run again. It is also possible to run only some scenarios, or fewer replications:
+The commands of Tables 2 and 3 can be stopped, and continue where they were when they are run again. It is also possible to run only some scenarios:
 
 ```sh
 Rscript scripts/simulations.R S5 S6          # Scenarios S5 and S6 of Table 3
 Rscript scripts/simulations.R table2 S2      # Scenario S2 of Table 2
-M=100 Rscript scripts/simulations.R S5       # 100 replications instead of 1000
 ```
 
 ## Published results
@@ -49,8 +48,6 @@ The results of the paper are in `paper/artifacts/`:
 - `bootstrap_comparison/`: p-values of all the replications of Table 2.
 - `s1/`: Figure 1.
 - `sunspots/` and `vmf_convergence/`: results from which Figures 2, I.1 and I.2 are drawn. To draw them without computing anything, use these folders as the first argument of the scripts of the plots.
-
-On other platforms than the original one (R for x86_64 on macOS), the p-values of the UB model in Table 5 may change slightly.
 
 The code before it was simplified is in the tag [replication-2026-12](https://github.com/dieseor/replicability_gofmetric/tree/replication-2026-12).
 
