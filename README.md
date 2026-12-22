@@ -1,10 +1,10 @@
 # Goodness-of-fit for distributions on metric spaces
 
-Code and results of the paper [*Goodness-of-fit for distributions on metric spaces*](https://arxiv.org/abs/2609.38158). The tests are implemented in the R package [gofmetric](https://github.com/dieseor/gofmetric).
+Code and results of the paper [*Goodness-of-fit for distributions on metric spaces*](https://arxiv.org/abs/2609.38158).
 
 ## Setup
 
-With R 4.4.2, download the repository and install the package versions of the paper:
+With R 4.4.2, download the repository and install the package versions of the paper, including [gofmetric](https://github.com/dieseor/gofmetric):
 
 ```sh
 git clone https://github.com/dieseor/replicability_gofmetric.git
@@ -18,22 +18,22 @@ Run all the commands below from this folder. They use 8 cores, or the number giv
 
 These commands compute all the results from scratch and save them in the folder `output`. The scenarios of Table 1 are in `scripts/scenarios.R`.
 
-| Paper | Command | Time |
-|---|---|---|
-| Figure 1 | `Rscript scripts/figure1.R output` | Seconds |
-| Table 2 | `Rscript scripts/simulations.R table2` | A long time |
-| Table 3 | `Rscript scripts/simulations.R` | A long time |
-| Table 4 | `Rscript real_data/sunspots/gof.R output` | 5 minutes |
-| Figure 2, after Table 4 | `Rscript real_data/sunspots/plots.R output output` | Seconds |
-| Table 5 | `Rscript real_data/comets/gof.R output` | 2 minutes |
-| Table 6 | `Rscript real_data/wind/gof.R output` | Seconds |
-| Figure 3 | `Rscript real_data/wind/plots.R output` | Seconds |
-| Table 7 | `Rscript real_data/logistic_gaussian/gof.R output` | Seconds |
-| Figure 4 | `Rscript real_data/logistic_gaussian/plots.R output` | Seconds |
-| Simulations of Figures I.1 and I.2 | `Rscript scripts/vmf_convergence.R output/vmf` | 2 minutes |
-| Figures I.1 and I.2, after them | `Rscript scripts/vmf_convergence_plots.R output/vmf output` | Seconds |
+| Paper | Command |
+|---|---|
+| Figure 1 | `Rscript scripts/figure1.R output` |
+| Table 2 | `Rscript scripts/simulations.R table2` |
+| Table 3 | `Rscript scripts/simulations.R` |
+| Table 4 | `Rscript real_data/sunspots/gof.R output` |
+| Figure 2, after Table 4 | `Rscript real_data/sunspots/plots.R output output` |
+| Table 5 | `Rscript real_data/comets/gof.R output` |
+| Table 6 | `Rscript real_data/wind/gof.R output` |
+| Figure 3 | `Rscript real_data/wind/plots.R output` |
+| Table 7 | `Rscript real_data/logistic_gaussian/gof.R output` |
+| Figure 4 | `Rscript real_data/logistic_gaussian/plots.R output` |
+| Simulations of Figures I.1 and I.2 | `Rscript scripts/vmf_convergence.R output/vmf` |
+| Figures I.1 and I.2, after them | `Rscript scripts/vmf_convergence_plots.R output/vmf output` |
 
-The commands of Tables 2 and 3 can be stopped, and continue where they were when they are run again. It is also possible to run only some scenarios:
+Tables 2 and 3 take days. To run only some scenarios:
 
 ```sh
 Rscript scripts/simulations.R S5 S6          # Scenarios S5 and S6 of Table 3
@@ -48,8 +48,6 @@ The results of the paper are in `paper/artifacts/`:
 - `bootstrap_comparison/`: p-values of all the replications of Table 2.
 - `s1/`: Figure 1.
 - `sunspots/` and `vmf_convergence/`: results from which Figures 2, I.1 and I.2 are drawn. To draw them without computing anything, use these folders as the first argument of the scripts of the plots.
-
-The code before it was simplified is in the tag [replication-2026-12](https://github.com/dieseor/replicability_gofmetric/tree/replication-2026-12).
 
 ## Data
 
