@@ -1,40 +1,50 @@
 # Goodness-of-fit for distributions on metric spaces
 
-Reproduction material for [*Goodness-of-fit for distributions on metric spaces*](https://arxiv.org/abs/2609.38158). The tests are implemented in [gofmetric](https://github.com/dieseor/gofmetric).
+Code and results of the paper [*Goodness-of-fit for distributions on metric spaces*](https://arxiv.org/abs/2609.38158). The tests are implemented in the R package [gofmetric](https://github.com/dieseor/gofmetric).
 
 ## Setup
 
-Use R 4.4.2 and run `Rscript -e 'renv::restore()'` from the repository root. The lockfile pins gofmetric and the package versions used for the paper. Run every command below from the repository root.
+Use R 4.4.2 and install the package versions of the paper with
 
-The published values of the re-estimated uniform-beta bootstrap depend on the last bits of floating-point arithmetic. The [original environment](paper/reproduction_environment/README.md) reproduces them exactly.
+```sh
+Rscript -e 'renv::restore()'
+```
+
+Run this and all the commands below from the root of the repository. The scripts use 8 cores, or those given in the environment variable `CORES`, and the results do not depend on it. If your R has a multithreaded BLAS, set `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS` and `VECLIB_MAXIMUM_THREADS` to 1.
 
 ## Tables and figures
 
-| Paper | Archived result in `paper/artifacts/` | Reproduction scripts |
+The published results are in `paper/artifacts/`. These commands compute them again and save them in the folder `output`, except the simulations, which are saved in `simulation_results`.
+
+| Paper | Command | Published results |
 |---|---|---|
-| Figure 1 | `s1/` | `scripts/gaussian_process_s1_visualization.R` |
-| Tables 1 and 3, S1–S8 | `tables/simulation_audit.json`, `tables/scenario1_n800.csv` | `paper/run_simulations.sh` |
-| Table 2, FAST and re-estimated bootstrap | `table3/`, `tables/table3_*.csv` | [paired batches](paper/README.md#table-2), `paper/summarize_table3.py` |
-| Table 4 and Figure 2, sunspots | `tables/sunspots_gof.csv`, `sunspots/` | `real_data/sunspots/gof.R`, `real_data/sunspots/plots.R` |
-| Table 5, comets | `tables/comets_c2_sc.csv`, `tables/comets_ub.csv` | `real_data/comets/gof_joint.R`, `real_data/comets/gof_uniform_beta.R` |
-| Table 6 and Figure 3, Risø wind | `tables/wind_gof.csv`, `wind/` | `real_data/wind/gof.R`, `real_data/wind/plots.R` |
-| Table 7 and Figure 4, compositions | `tables/compositions_ks_cvm.csv`, `tables/hz_pvalues.csv`, `simplex/` | `real_data/logistic_gaussian/gof.R`, `real_data/logistic_gaussian/bhep.R`, `real_data/logistic_gaussian/plots.R` |
-| Figures I.1 and I.2, supplement | `vmf_convergence/` | `scripts/regenerate_paper_vmf_convergence_grid.R`, `scripts/plot_paper_vmf_convergence_from_rds.R` |
+| Figure 1 | `Rscript scripts/figure1.R output` | `s1/` |
+| Table 2 | `Rscript scripts/simulations.R table2` | `bootstrap_comparison/` |
+| Table 3 | `Rscript scripts/simulations.R` | `tables/rejection_rates.csv` |
+| Table 4 | `Rscript real_data/sunspots/gof.R output` | `tables/sunspots_gof.csv` |
+| Figure 2 | `Rscript real_data/sunspots/plots.R paper/artifacts/sunspots output` | `sunspots/` |
+| Table 5 | `Rscript real_data/comets/gof.R output` | `tables/comets_gof.csv` |
+| Table 6 | `Rscript real_data/wind/gof.R output` | `tables/wind_gof.csv` |
+| Figure 3 | `Rscript real_data/wind/plots.R output` | `wind/` |
+| Table 7 | `Rscript real_data/logistic_gaussian/gof.R output` | `tables/compositions_ks_cvm.csv`, `tables/hz_pvalues.csv` |
+| Figure 4 | `Rscript real_data/logistic_gaussian/plots.R output` | `simplex/` |
+| Figures I.1 and I.2 | `Rscript scripts/vmf_convergence_plots.R paper/artifacts/vmf_convergence output` | `vmf_convergence/` |
 
-The `table3` paths keep the numbering of an earlier draft. [Provenance](paper/artifacts/manifest.tsv) lists the origin and hash of each archived file.
+The scenarios of the simulations (Table 1) are in `scripts/scenarios.R`. The simulations take days, but `scripts/simulations.R` can also run some scenarios or fewer replications, as explained at its beginning. The rest of the commands take from a few seconds to five minutes. The simulations of Figures I.1 and I.2 are repeated with `Rscript scripts/vmf_convergence.R OUTPUT_DIR`.
 
-## Reproduce the results
+The data come from the packages rotasym (sunspots), sphunif (comets) and compositions. The wind samples are in `paper/artifacts/wind/`, with their own license, and were selected by `real_data/wind/data.R` from the file `risoe_m_all.nc` of [Hansen et al. (2021)](https://doi.org/10.11583/DTU.14153204.v1).
 
-These steps use the archive and take minutes.
+For Table 2, the archive has the p-values of all the replications. For Table 3, it has only the rejection rates. The origin of each file is in `paper/artifacts/manifest.tsv`.
 
-1. `sh paper/rebuild_figures.sh paper/rendered` restores the published Figure 1 panels and renders the remaining figures from saved inputs.
-2. The [reproduction guide](paper/README.md#table-2) summarizes the Table 2 batches.
-3. The [checks](paper/README.md#checks) verify the archive, the paper data and, given the manuscript source, every reported table value.
+## Checks
 
-## Regenerate the results from scratch
+```sh
+Rscript paper/test_reproduction.R
+Rscript paper/check_tables.R PAPER.tex
+```
 
-1. `CORES=8 bash paper/run_simulations.sh` runs the S1–S8 campaigns. Pass scenario numbers to run a subset.
-2. The [paired FAST and re-estimated commands](paper/README.md#table-2) run a local Table 2 batch.
-3. `bash paper/run_real_data.sh` runs the four applications with the published settings and seeds.
+The first script checks the archived files and repeats, in about a minute, a replication of each design of Table 2, and Tables 6 and 7. The second one compares Tables 2–7 in the LaTeX source of the paper with the archived results.
 
-Start each new campaign in a fresh output directory. The archive remains the reference for historical results, including the 27 campaigns with unavailable raw batches. The [replication tag](https://github.com/dieseor/replicability_gofmetric/tree/replication-2026-12) preserves the earlier code, environment and tests. The guide records the limits of regeneration.
+The real-data results were computed with R 4.4.2 for x86_64 and its reference BLAS, on macOS. On other platforms, some p-values may change slightly, mainly those of the UB model in Table 5, whose bootstrap repeats a numerical optimization many times.
+
+The tag [replication-2026-12](https://github.com/dieseor/replicability_gofmetric/tree/replication-2026-12) has the code before it was simplified.
