@@ -5,6 +5,7 @@
 
 library(ggplot2)
 source("real_data/logistic_gaussian/data.R")
+source("scripts/scenarios.R")  # For ilr_inverse()
 
 output_dir <- commandArgs(TRUE)[1]
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
@@ -25,7 +26,7 @@ for (dataset in c("ArcticLake", "Sediments", "PogoJump",
   circle <- cbind(cos(angle), sin(angle)) %*% chol(cov(z))
   contours <- do.call(rbind, lapply(c(0.25, 0.5, 0.75), function(p) {
     ellipse <- sweep(sqrt(qchisq(p, 2)) * circle, 2, colMeans(z), "+")
-    data.frame(ternary(gofmetric:::logistic_gaussian_ilr_to_simplex(ellipse)),
+    data.frame(ternary(ilr_inverse(ellipse)),
                probability = paste0(100 * p, "%"))
   }))
 

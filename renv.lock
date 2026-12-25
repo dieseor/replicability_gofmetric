@@ -843,8 +843,8 @@
       "RemoteHost": "api.github.com",
       "RemoteUsername": "dieseor",
       "RemoteRepo": "gofmetric",
-      "RemoteRef": "cc22f556be18af5aca6ccea2b8c42f3ba09ac96f",
-      "RemoteSha": "cc22f556be18af5aca6ccea2b8c42f3ba09ac96f"
+      "RemoteRef": "125d1a431fc5bb08f79c8c8e04c3691383f50024",
+      "RemoteSha": "125d1a431fc5bb08f79c8c8e04c3691383f50024"
     },
     "gridExtra": {
       "Package": "gridExtra",

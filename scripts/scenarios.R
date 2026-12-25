@@ -30,7 +30,7 @@ null_hypothesis <- function(scenario, d) {
   switch(scenario,
     S1 = list(h0 = "restricted_spiked_normal"),
     S2 = list(h0 = "normal_sigma_Id"),
-    S3 = list(h0 = "logistic_gaussian", fixed = list(Sigma_ilr = diag(d))),
+    S3 = list(h0 = "logistic_gaussian", fixed = list(Sigma = diag(d))),
     S4 = list(h0 = "logistic_gaussian_ar1"),
     S5 = list(h0 = "vmf_fixed_kappa", kappa = 2, distance_type = "geodesic"),
     S6 = list(h0 = "vmf", distance_type = "geodesic"),
@@ -114,8 +114,13 @@ r_scenario <- function(scenario, n, d, beta) {
 # Canonical vector e_j of R^p
 canonical <- function(p, j) replace(numeric(p), j, 1)
 
-# Compositions with the given ilr coordinates
-ilr_inverse <- gofmetric:::logistic_gaussian_ilr_to_simplex
+# Compositions with the given ilr coordinates. The maximum of each row is
+# subtracted to avoid overflow.
+ilr_inverse <- function(z) {
+  clr <- z %*% t(gofmetric:::logistic_gaussian_ilr_basis(ncol(z) + 1))
+  x <- exp(clr - apply(clr, 1, max))
+  x / rowSums(x)
+}
 
 # Sample HvMF(mu, kappa): the radial part by inversion, up to its 99.9%
 # quantile, and the angular part from a vMF. In S8, the mean direction of the
